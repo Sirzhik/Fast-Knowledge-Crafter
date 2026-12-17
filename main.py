@@ -1,0 +1,29 @@
+import sys
+
+import uvicorn
+from fastapi import FastAPI
+
+from http_facing import router
+from mcp_facing import mcp
+from parse_config import *
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+mcp_app = mcp.http_app(path="/")
+app = FastAPI(lifespan=mcp_app.lifespan)
+
+def main():
+    if USE_HTTP:
+        app.include_router(router)
+    if USE_MCP:
+        app.mount('/mcp', mcp_app)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'serve':
+        main()
+        uvicorn.run(app, host=HOST, port=PORT)
+    elif len(sys.argv) > 1 and sys.argv[1] == 'cli':
+        logger.info('CLI temp action')
+    else:
+        logger.info('Help temp action')

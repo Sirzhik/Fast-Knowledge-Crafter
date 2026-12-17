@@ -1,0 +1,6 @@
+HOST: 'localhost'
+PORT: 17771
+
+USE_HTTP: true
+USE_MCP: true
+HOST_SIMPLE_HTML: false

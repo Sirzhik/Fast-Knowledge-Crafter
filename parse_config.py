@@ -1,0 +1,29 @@
+import os
+import yaml
+import logging
+
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+def get_bool(env_name) -> bool | None:
+    value = os.getenv(env_name)
+    if value is None:
+        return None
+    return value.lower() in ('true', '1', 'yes', 'on')
+
+# if not os.path.exists('config.yaml'):
+#     raise FileNotFoundError('config.yaml not found')
+with open('config.yaml', 'r', encoding='utf-8') as file:
+    config = yaml.safe_load(file)
+
+PORT             = os.getenv('PORT') or config.get('PORT', 8080)
+HOST             = os.getenv('HOST') or config.get('HOST', '127.0.0.1')
+USE_HTTP         = get_bool('USE_HTTP') or config.get('USE_HTTP', False)
+USE_MCP          = get_bool('USE_MCP') or config.get('USE_MCP', False)
+HOST_SIMPLE_HTML = get_bool('HOST_SIMPLE_HTML') or config.get('HOST_SIMPLE_HTML', False)
+
+if not USE_MCP:
+    logging.warn('MCP is not enabled')
+if not USE_HTTP:
+    logging.warn('HTTP is not enabled')

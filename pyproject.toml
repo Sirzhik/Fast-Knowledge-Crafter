@@ -1,0 +1,14 @@
+[project]
+name = "fkc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "dotenv>=0.9.9",
+    "fastapi>=0.168.1",
+    "fastmcp>=4.2.10",
+    "logging>=0.4.9.6",
+    "pyyaml>=6.0.5",
+    "uvicorn>=0.58.0",
+]
