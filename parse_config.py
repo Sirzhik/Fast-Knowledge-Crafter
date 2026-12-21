@@ -1,9 +1,24 @@
 import os
 import yaml
 import logging
+import pydantic
+
+from typing import Optional
 
 
-logging.basicConfig(level=logging.INFO)
+class UserPromptStructure(pydantic.BaseModel):
+    name: str
+    title: Optional[str | None] = None
+    description: Optional[str | None] = None
+    tags: Optional[list[str] | None] = None
+    meta: Optional[dict | None] = None
+
+    prompt: str
+
+class PromptsListStructure(pydantic.RootModel[dict[str, UserPromptStructure]]):
+    pass
+
+logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 def get_bool(env_name) -> bool | None:
@@ -12,8 +27,6 @@ def get_bool(env_name) -> bool | None:
         return None
     return value.lower() in ('true', '1', 'yes', 'on')
 
-# if not os.path.exists('config.yaml'):
-#     raise FileNotFoundError('config.yaml not found')
 with open('config.yaml', 'r', encoding='utf-8') as file:
     config = yaml.safe_load(file)
 
@@ -24,6 +37,14 @@ USE_MCP          = get_bool('USE_MCP') or config.get('USE_MCP', False)
 HOST_SIMPLE_HTML = get_bool('HOST_SIMPLE_HTML') or config.get('HOST_SIMPLE_HTML', False)
 
 if not USE_MCP:
-    logging.warn('MCP is not enabled')
+    logging.warning('MCP is not enabled')
 if not USE_HTTP:
-    logging.warn('HTTP is not enabled')
+    logging.warning('HTTP is not enabled')
+
+try:
+    PROMPTS: PromptsListStructure | None = PromptsListStructure.model_validate(config.get('PROMPTS'))
+except pydantic.ValidationError as exc:
+    logger.error(f"PROMTS READING: {repr(exc.errors()[0]['type'])}")
+    PROMPTS = None
+
+logger.debug(f'PROMPTS: {PROMPTS}')

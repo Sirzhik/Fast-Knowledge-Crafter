@@ -4,3 +4,17 @@ PORT: 17771
 USE_HTTP: true
 USE_MCP: true
 HOST_SIMPLE_HTML: false
+
+PROMPTS:
+  "ping":
+    name: "ping"
+    prompt: |
+      If user use's this prompt - print him back his own prompt, and than print result of using `ping` tool.
+      Here is user's prompt:
+      {query}
+  "pong":
+    name: "pong"
+    prompt: |
+      If user use's this prompt - print him back his own prompt, and than print result of using `pong` tool.
+      Here is user's prompt:
+      {query}

@@ -3,7 +3,7 @@ import sys
 import uvicorn
 from fastapi import FastAPI
 
-from http_facing import router
+from http_facing import tools_router, prompt_router, register_endpoints
 from mcp_facing import mcp
 from parse_config import *
 
@@ -14,7 +14,11 @@ app = FastAPI(lifespan=mcp_app.lifespan)
 
 def main():
     if USE_HTTP:
-        app.include_router(router)
+        if PROMPTS:
+            register_endpoints(PROMPTS)
+
+        app.include_router(prompt_router)
+        app.include_router(tools_router)
     if USE_MCP:
         app.mount('/mcp', mcp_app)
 
