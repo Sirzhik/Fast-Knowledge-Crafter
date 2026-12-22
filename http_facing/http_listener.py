@@ -12,7 +12,6 @@ prompt_router = APIRouter(prefix="/prompt", tags=["rest"])
 async def read_root():
     return {"Ping!": "Pong!"}
 
-
 def create_endpoint(prompt_template: UserPromptStructure) -> Callable[..., Coroutine[Any, Any, dict[str, str]]]:
     async def endpoint(data: PromptInput) -> dict[str, str]:
         result = prompt_template.prompt.replace(
@@ -23,7 +22,6 @@ def create_endpoint(prompt_template: UserPromptStructure) -> Callable[..., Corou
         return {"prompt": result}
 
     return endpoint
-
 
 def register_endpoints(prompts: PromptsListStructure) -> None:
     for name, prompt in prompts.root.items():

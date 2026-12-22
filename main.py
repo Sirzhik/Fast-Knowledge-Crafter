@@ -4,7 +4,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from http_facing import tools_router, prompt_router, register_endpoints
-from mcp_facing import mcp
+from mcp_facing import mcp, register_prompts
 from parse_config import *
 
 logger = logging.getLogger(__name__)
@@ -20,6 +20,8 @@ def main():
         app.include_router(prompt_router)
         app.include_router(tools_router)
     if USE_MCP:
+        if PROMPTS:
+            register_prompts(PROMPTS)
         app.mount('/mcp', mcp_app)
 
 
