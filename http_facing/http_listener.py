@@ -2,7 +2,7 @@ from typing import Coroutine, Any, Callable
 
 from fastapi import APIRouter
 from http_facing.schemas import PromptInput
-from parse_config import UserPromptStructure, PromptsListStructure
+from schemas import UserPromptStructure, PromptsListStructure
 
 tools_router = APIRouter(prefix="/tools", tags=["rest"])
 prompt_router = APIRouter(prefix="/prompt", tags=["rest"])

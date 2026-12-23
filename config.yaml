@@ -18,3 +18,10 @@ PROMPTS:
       If user use's this prompt - print him back his own prompt, and than print result of using `pong` tool.
       Here is user's prompt:
       {query}
+
+EMBEDDINGS:
+  model: "BorisTM/bge-m3_en_ru"
+  provider: "huggingface"
+RERANKER:
+  model: "BAAI/bge-reranker-v2-m3"
+  provider: "huggingface"

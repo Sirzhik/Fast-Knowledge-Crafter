@@ -3,20 +3,8 @@ import yaml
 import logging
 import pydantic
 
-from typing import Optional
+from schemas import PromptsListStructure, EmbeddingAndRerankerConfig
 
-
-class UserPromptStructure(pydantic.BaseModel):
-    name: str
-    title: Optional[str | None] = None
-    description: Optional[str | None] = None
-    tags: Optional[list[str] | None] = None
-    meta: Optional[dict | None] = None
-
-    prompt: str
-
-class PromptsListStructure(pydantic.RootModel[dict[str, UserPromptStructure]]):
-    pass
 
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
@@ -44,7 +32,12 @@ if not USE_HTTP:
 try:
     PROMPTS: PromptsListStructure | None = PromptsListStructure.model_validate(config.get('PROMPTS'))
 except pydantic.ValidationError as exc:
-    logger.error(f"PROMTS READING: {repr(exc.errors()[0]['type'])}")
+    logger.error(f"PROMPTS READING: {repr(exc.errors()[0]['type'])}")
     PROMPTS = None
 
+EMBEDDINGS: EmbeddingAndRerankerConfig = EmbeddingAndRerankerConfig.model_validate(config.get('EMBEDDINGS'))
+RERANKER:   EmbeddingAndRerankerConfig = EmbeddingAndRerankerConfig.model_validate(config.get('RERANKER'))
+
+logger.debug(f'EMBEDDINGS: {EMBEDDINGS}')
+logger.debug(f'RERANKER: {RERANKER}')
 logger.debug(f'PROMPTS: {PROMPTS}')

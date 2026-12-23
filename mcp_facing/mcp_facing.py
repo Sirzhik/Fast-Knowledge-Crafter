@@ -1,6 +1,6 @@
 import fastmcp
 from fastmcp.prompts import Prompt
-from parse_config import UserPromptStructure, PromptsListStructure
+from schemas import UserPromptStructure, PromptsListStructure
 
 
 mcp = fastmcp.FastMCP()
