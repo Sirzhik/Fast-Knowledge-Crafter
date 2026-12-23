@@ -8,9 +8,11 @@ dependencies = [
     "dotenv>=0.9.9",
     "fastapi>=0.168.1",
     "fastmcp>=4.2.10",
+    "langchain-text-splitters>=1.2.0",
     "logging>=0.4.9.6",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
+    "tiktoken>=0.14.0",
     "typing>=3.10.0.0",
     "uvicorn>=0.58.0",
 ]
