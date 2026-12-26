@@ -25,3 +25,12 @@ EMBEDDINGS:
 RERANKER:
   model: "BAAI/bge-reranker-v2-m3"
   provider: "huggingface"
+
+DATABASE:
+  host: "localhost"
+  port: 5432
+  dbname: "dbtest"
+  username: "postgres"
+  password: "qwe123"
+  table_name: "rag_records"
+  vector_dim: 1024  # must match the embedding model (bge-m3 - 1024)

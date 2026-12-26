@@ -23,3 +23,14 @@ class EmbeddingAndRerankerConfig(pydantic.BaseModel):
     provider: EmbeddingsAndRerankersProvidersEnum
     model: str
     api_key: Optional[str] = None
+
+class DatabaseConfig(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(hide_input_in_errors=True)
+
+    host: str = 'localhost'
+    port: int = 5432
+    dbname: str
+    username: str
+    password: Optional[pydantic.SecretStr] = None
+    table_name: str = pydantic.Field('rag_records', pattern=r'^[A-Za-z_][A-Za-z0-9_]{0,62}$')
+    vector_dim: int = pydantic.Field(1024, gt=0)
