@@ -1,7 +1,7 @@
 from typing import Self
 
 from pgvector.sqlalchemy import VECTOR
-from sqlalchemy import URL, Column, Identity, Integer, MetaData, Table, Text, delete, insert, select, text
+from sqlalchemy import URL, Column, Identity, Integer, MetaData, Table, Text, delete, func, insert, select, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -42,6 +42,54 @@ class RAGDBController:
         async with self.engine.begin() as connection:
             row = (await connection.execute(statement)).one()
         return Record.model_validate(dict(row._mapping))
+
+    async def get_scrapper_sources(self, scrapper: str) -> set[str]:
+        metadata = self.table.c.metadata
+        statement = select(metadata['source'].astext).where(
+            metadata['scrapper'].astext == scrapper,
+            func.jsonb_typeof(metadata['source']) == 'string',
+        ).distinct()
+        async with self.engine.connect() as connection:
+            return set((await connection.execute(statement)).scalars())
+
+    async def replace_scrapper_document(
+        self, scrapper: str, source: str, records: list[RecordCreate]
+    ) -> None:
+        if not records:
+            raise ValueError('A document must contain at least one record')
+        for record in records:
+            if record.metadata.get('scrapper') != scrapper or record.metadata.get('source') != source:
+                raise ValueError('Record metadata does not match the document')
+
+        metadata = self.table.c.metadata
+        statement = delete(self.table).where(
+            metadata['scrapper'].astext == scrapper,
+            metadata['source'].astext == source,
+        )
+        values = []
+        for record in records:
+            values.append(record.model_dump(include=set(RecordCreate.model_fields)))
+        async with self.engine.begin() as connection:
+            await connection.execute(statement)
+            await connection.execute(insert(self.table), values)
+
+    async def clear_missing_scrapper_documents(self, scrapper: str, sources: set[str]) -> int:
+        metadata = self.table.c.metadata
+        statement = delete(self.table).where(
+            metadata['scrapper'].astext == scrapper,
+            func.jsonb_typeof(metadata['source']) == 'string',
+        )
+        if sources:
+            statement = statement.where(metadata['source'].astext.not_in(sources))
+        async with self.engine.begin() as connection:
+            result = await connection.execute(statement)
+            return result.rowcount
+
+    async def delete_scrapper_records(self, scrapper: str) -> int:
+        statement = delete(self.table).where(self.table.c.metadata['scrapper'].astext == scrapper)
+        async with self.engine.begin() as connection:
+            result = await connection.execute(statement)
+            return result.rowcount
 
     async def get_record(self, record_id: int) -> Record | None:
         statement = select(self.table).where(self.table.c.id == record_id)

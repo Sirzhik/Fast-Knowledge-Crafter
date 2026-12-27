@@ -1,4 +1,5 @@
 import sys
+import asyncio
 
 import uvicorn
 from fastapi import FastAPI
@@ -30,6 +31,15 @@ if __name__ == '__main__':
         main()
         uvicorn.run(app, host=HOST, port=PORT)
     elif len(sys.argv) > 1 and sys.argv[1] == 'cli':
-        logger.info('CLI temp action')
+        if len(sys.argv) < 3:
+            raise SystemExit('Usage: uv run --all-packages main.py cli <scrapper> [arguments]')
+        from scrappers import get_scrapper
+
+        try:
+            scrapper_module = get_scrapper(sys.argv[2])
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        scrapper = scrapper_module.create_scrapper(sys.argv[3:])
+        asyncio.run(scrapper.run())
     else:
         logger.info('Help temp action')

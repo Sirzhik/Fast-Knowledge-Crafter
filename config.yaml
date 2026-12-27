@@ -22,6 +22,9 @@ PROMPTS:
 EMBEDDINGS:
   model: "BorisTM/bge-m3_en_ru"
   provider: "huggingface"
+CHUNKER:
+  chunk_size: 256
+  chunk_overlap: 32
 RERANKER:
   model: "BAAI/bge-reranker-v2-m3"
   provider: "huggingface"

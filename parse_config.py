@@ -3,7 +3,7 @@ import yaml
 import logging
 import pydantic
 
-from schemas import PromptsListStructure, EmbeddingAndRerankerConfig, DatabaseConfig
+from schemas import PromptsListStructure, EmbeddingAndRerankerConfig, ChunkerConfig, DatabaseConfig
 
 
 logging.basicConfig(level=logging.DEBUG)
@@ -37,6 +37,7 @@ except pydantic.ValidationError as exc:
 
 EMBEDDINGS: EmbeddingAndRerankerConfig = EmbeddingAndRerankerConfig.model_validate(config.get('EMBEDDINGS'))
 RERANKER:   EmbeddingAndRerankerConfig = EmbeddingAndRerankerConfig.model_validate(config.get('RERANKER'))
+CHUNKER:    ChunkerConfig = ChunkerConfig.model_validate(config.get('CHUNKER'))
 
 DATABASE_ENV = {
     'host': 'DB_HOST',
