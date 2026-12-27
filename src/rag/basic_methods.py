@@ -50,7 +50,6 @@ class RAGDBController:
         return None if row is None else Record.model_validate(dict(row._mapping))
 
     async def search_similar(self, vector: list[float], k: int) -> list[RecordMatch]:
-        """Return up to k records ordered by cosine distance, closest first."""
         if k < 1:
             raise ValueError(f'k must be a positive integer, got {k}')
 

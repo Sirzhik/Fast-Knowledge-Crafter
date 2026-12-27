@@ -11,6 +11,8 @@ wheels/
 
 # IDE
 .idea/
+.vscode/
+.DS_Store
 
 # local secrets
 .env

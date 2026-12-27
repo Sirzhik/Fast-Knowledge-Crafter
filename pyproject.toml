@@ -22,3 +22,15 @@ dependencies = [
     "typing>=3.10.0.0",
     "uvicorn>=0.58.0",
 ]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["schemas"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["http_facing*", "mcp_facing*", "rag*"]
