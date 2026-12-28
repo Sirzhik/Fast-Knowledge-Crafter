@@ -1,6 +1,8 @@
 import fastmcp
 from fastmcp.prompts import Prompt
 from schemas import UserPromptStructure, PromptsListStructure
+from parse_config import DATABASE, EMBEDDINGS, RERANKER
+from rag import Embedding, RAGDBController, Reranker
 
 
 mcp = fastmcp.FastMCP()
@@ -9,6 +11,25 @@ mcp = fastmcp.FastMCP()
 async def ping():
     """Ping-pong"""
     return "pong"
+
+
+@mcp.tool
+async def rag_search(query: str, embedding_count: int = 20, final_count: int = 5):
+    """Search embeddings, rerank candidates, and return the final text passages."""
+    if DATABASE is None:
+        raise RuntimeError('Database configuration is not available')
+
+    embedder = Embedding(EMBEDDINGS)()
+    reranker = Reranker(RERANKER)()
+    async with RAGDBController(DATABASE) as db:
+        matches = await db.search_and_rerank(
+            query=query,
+            embedder=embedder,
+            reranker=reranker,
+            embedding_count=embedding_count,
+            final_count=final_count,
+        )
+    return [match.model_dump() for match in matches]
 
 def create_prompt(prompt_template: UserPromptStructure) -> Prompt:
     async def prompt_fn(query: str) -> str:

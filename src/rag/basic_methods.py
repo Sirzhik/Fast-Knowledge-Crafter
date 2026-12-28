@@ -135,6 +135,22 @@ class RAGDBController:
         )
         return [matches[result['corpus_id']] for result in ranked]
 
+    async def search_and_rerank(
+        self,
+        query: str,
+        embedder,
+        reranker,
+        embedding_count: int,
+        final_count: int,
+    ) -> list[RecordMatch]:
+        if embedding_count < 1:
+            raise ValueError(f'embedding_count must be a positive integer, got {embedding_count}')
+        if final_count < 1:
+            raise ValueError(f'final_count must be a positive integer, got {final_count}')
+
+        matches = await self.search_similar_text(query, embedder, embedding_count)
+        return self.rerank_matches(query, matches, reranker, final_count)
+
     async def delete_record(self, record_id: int) -> bool:
         statement = delete(self.table).where(self.table.c.id == record_id).returning(self.table.c.id)
         async with self.engine.begin() as connection:
