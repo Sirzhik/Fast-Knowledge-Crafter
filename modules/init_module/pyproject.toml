@@ -1,0 +1,19 @@
+[project]
+name = "fkc-init-module"
+version = "0.1.0"
+description = "Local model initialization module for FKC"
+requires-python = ">=3.12"
+dependencies = [
+    "fkc",
+]
+
+[project.entry-points."fkc.modules"]
+init = "init_module:InitModule"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["init_module"]
+package-dir = {init_module = "."}

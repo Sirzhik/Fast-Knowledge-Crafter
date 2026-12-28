@@ -36,7 +36,7 @@ where = ["src", "."]
 include = ["http_facing*", "mcp_facing*", "rag*", "modules"]
 
 [tool.uv.workspace]
-members = ["modules/pdf_module"]
+members = ["modules/pdf_module", "modules/init_module"]
 
 [tool.uv.sources]
 fkc = { workspace = true }
