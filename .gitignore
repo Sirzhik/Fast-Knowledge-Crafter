@@ -16,3 +16,4 @@ wheels/
 
 # local secrets
 .env
+config.yaml
