@@ -3,17 +3,17 @@ from pathlib import Path
 
 from rag import RAGDBController
 from schemas import DatabaseConfig, EmbeddingAndRerankerConfig
-from scrappers import BaseScrapper
+from modules import BaseModule
 
 from .arguments import create_parser, parameter
 from .rag_writer import RAGWriter, list_pdf_files
 
 
 logger = logging.getLogger(__name__)
-SCRAPPER_NAME = 'pdf'
+MODULE_NAME = 'pdf'
 
 
-class PDFScrapper(BaseScrapper):
+class PDFModule(BaseModule):
     @staticmethod
     def parameter() -> list[str]:
         return parameter()
@@ -45,11 +45,11 @@ class PDFScrapper(BaseScrapper):
         async with RAGDBController(self.database) as db:
             await db.init_table()
             if self.delete:
-                count = await db.delete_scrapper_records(SCRAPPER_NAME)
-                logger.info('Removed %d records for PDF scrapper', count)
+                count = await db.delete_module_records(MODULE_NAME)
+                logger.info('Removed %d records for PDF module', count)
                 return
             if self.clear:
-                count = await db.clear_missing_scrapper_documents(SCRAPPER_NAME, set(files))
+                count = await db.clear_missing_module_documents(MODULE_NAME, set(files))
                 logger.info('Removed %d records for missing PDF files', count)
                 return
 
@@ -57,12 +57,12 @@ class PDFScrapper(BaseScrapper):
                 db=db,
                 chunker=self.chunker,
                 embeddings=self.embeddings,
-                scrapper_name=SCRAPPER_NAME,
+                module_name=MODULE_NAME,
             )
             await writer.write(files, rewrite=self.rewrite)
 
 
-def create_scrapper(arguments: list[str]) -> PDFScrapper:
+def create_module(arguments: list[str]) -> PDFModule:
     parser = create_parser()
     args = parser.parse_args(arguments)
 
@@ -70,7 +70,7 @@ def create_scrapper(arguments: list[str]) -> PDFScrapper:
 
     if DATABASE is None:
         parser.error('DATABASE must be configured in config.yaml')
-    return PDFScrapper(
+    return PDFModule(
         database=DATABASE,
         embeddings=EMBEDDINGS,
         directory=args.docs,

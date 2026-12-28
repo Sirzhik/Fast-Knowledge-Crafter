@@ -43,27 +43,27 @@ class RAGDBController:
             row = (await connection.execute(statement)).one()
         return Record.model_validate(dict(row._mapping))
 
-    async def get_scrapper_sources(self, scrapper: str) -> set[str]:
+    async def get_module_sources(self, module: str) -> set[str]:
         metadata = self.table.c.metadata
         statement = select(metadata['source'].astext).where(
-            metadata['scrapper'].astext == scrapper,
+            metadata['module'].astext == module,
             func.jsonb_typeof(metadata['source']) == 'string',
         ).distinct()
         async with self.engine.connect() as connection:
             return set((await connection.execute(statement)).scalars())
 
-    async def replace_scrapper_document(
-        self, scrapper: str, source: str, records: list[RecordCreate]
+    async def replace_module_document(
+        self, module: str, source: str, records: list[RecordCreate]
     ) -> None:
         if not records:
             raise ValueError('A document must contain at least one record')
         for record in records:
-            if record.metadata.get('scrapper') != scrapper or record.metadata.get('source') != source:
+            if record.metadata.get('module') != module or record.metadata.get('source') != source:
                 raise ValueError('Record metadata does not match the document')
 
         metadata = self.table.c.metadata
         statement = delete(self.table).where(
-            metadata['scrapper'].astext == scrapper,
+            metadata['module'].astext == module,
             metadata['source'].astext == source,
         )
         values = []
@@ -73,10 +73,10 @@ class RAGDBController:
             await connection.execute(statement)
             await connection.execute(insert(self.table), values)
 
-    async def clear_missing_scrapper_documents(self, scrapper: str, sources: set[str]) -> int:
+    async def clear_missing_module_documents(self, module: str, sources: set[str]) -> int:
         metadata = self.table.c.metadata
         statement = delete(self.table).where(
-            metadata['scrapper'].astext == scrapper,
+            metadata['module'].astext == module,
             func.jsonb_typeof(metadata['source']) == 'string',
         )
         if sources:
@@ -85,8 +85,8 @@ class RAGDBController:
             result = await connection.execute(statement)
             return result.rowcount
 
-    async def delete_scrapper_records(self, scrapper: str) -> int:
-        statement = delete(self.table).where(self.table.c.metadata['scrapper'].astext == scrapper)
+    async def delete_module_records(self, module: str) -> int:
+        statement = delete(self.table).where(self.table.c.metadata['module'].astext == module)
         async with self.engine.begin() as connection:
             result = await connection.execute(statement)
             return result.rowcount

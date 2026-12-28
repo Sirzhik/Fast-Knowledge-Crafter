@@ -28,15 +28,15 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-package-dir = {"" = "src", scrappers = "scrappers"}
+package-dir = {"" = "src", modules = "modules"}
 py-modules = ["schemas"]
 
 [tool.setuptools.packages.find]
 where = ["src", "."]
-include = ["http_facing*", "mcp_facing*", "rag*", "scrappers"]
+include = ["http_facing*", "mcp_facing*", "rag*", "modules"]
 
 [tool.uv.workspace]
-members = ["scrappers/pdf_scrapper"]
+members = ["modules/pdf_module"]
 
 [tool.uv.sources]
 fkc = { workspace = true }

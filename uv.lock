@@ -11,7 +11,7 @@ resolution-markers = [
 [manifest]
 members = [
     "fkc",
-    "fkc-pdf-scrapper",
+    "fkc-pdf-module",
 ]
 
 [[package]]
@@ -904,9 +904,9 @@ requires-dist = [
 ]
 
 [[package]]
-name = "fkc-pdf-scrapper"
+name = "fkc-pdf-module"
 version = "0.1.0"
-source = { editable = "scrappers/pdf_scrapper" }
+source = { editable = "modules/pdf_module" }
 dependencies = [
     { name = "fkc" },
     { name = "pdfreader" },

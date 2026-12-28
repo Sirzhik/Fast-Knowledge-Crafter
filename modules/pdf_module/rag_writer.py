@@ -47,16 +47,16 @@ class RAGWriter:
         db: RAGDBController,
         chunker: Chunker,
         embeddings: EmbeddingAndRerankerConfig,
-        scrapper_name: str,
+        module_name: str,
     ) -> None:
         self.db = db
         self.chunker = chunker
         self.embeddings = embeddings
-        self.scrapper_name = scrapper_name
+        self.module_name = module_name
         self.embedder: Embeddings | None = None
 
     async def write(self, files: list[str], *, rewrite: bool) -> None:
-        existing = await self.db.get_scrapper_sources(self.scrapper_name)
+        existing = await self.db.get_module_sources(self.module_name)
         for path in files:
             if path in existing and not rewrite:
                 logger.info('Skipping existing PDF: %s', path)
@@ -64,7 +64,7 @@ class RAGWriter:
             chunks = self._create_chunks(path)
             vectors = self._create_vectors(chunks)
             records = self._create_records(path, chunks, vectors)
-            await self.db.replace_scrapper_document(self.scrapper_name, path, records)
+            await self.db.replace_module_document(self.module_name, path, records)
             logger.info('Saved PDF: %s (%d chunks)', path, len(records))
 
     def _create_chunks(self, path: str) -> list[str]:
@@ -92,6 +92,6 @@ class RAGWriter:
             records.append(RecordCreate(
                 text=chunk,
                 vector=vector,
-                metadata={'source': path, 'scrapper': self.scrapper_name},
+                metadata={'source': path, 'module': self.module_name},
             ))
         return records

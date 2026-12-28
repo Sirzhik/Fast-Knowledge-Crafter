@@ -1,20 +1,20 @@
 [project]
-name = "fkc-pdf-scrapper"
+name = "fkc-pdf-module"
 version = "0.1.0"
-description = "PDF scrapper for FKC"
+description = "PDF module for FKC"
 requires-python = ">=3.12"
 dependencies = [
     "fkc",
     "pdfreader>=0.4.0",
 ]
 
-[project.entry-points."fkc.scrappers"]
-pdf = "pdf_scrapper:PDFScrapper"
+[project.entry-points."fkc.modules"]
+pdf = "pdf_module:PDFModule"
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["pdf_scrapper"]
-package-dir = {pdf_scrapper = "."}
+packages = ["pdf_module"]
+package-dir = {pdf_module = "."}
