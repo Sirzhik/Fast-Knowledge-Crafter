@@ -107,6 +107,34 @@ class RAGDBController:
             rows = (await connection.execute(statement)).all()
         return [RecordMatch.model_validate(dict(row._mapping)) for row in rows]
 
+    async def search_similar_text(self, text: str, embedder, k: int) -> list[RecordMatch]:
+        if not text.strip():
+            raise ValueError('text must not be empty')
+        vector = embedder.embed_query(text)
+        return await self.search_similar(vector, k)
+
+    def rerank_matches(
+        self,
+        query: str,
+        matches: list[RecordMatch],
+        reranker,
+        k: int,
+    ) -> list[RecordMatch]:
+        if not query.strip():
+            raise ValueError('query must not be empty')
+        if k < 1:
+            raise ValueError(f'k must be a positive integer, got {k}')
+        if not matches:
+            return []
+
+        ranked = reranker.rank(
+            query,
+            [match.text for match in matches],
+            top_k=min(k, len(matches)),
+            return_documents=False,
+        )
+        return [matches[result['corpus_id']] for result in ranked]
+
     async def delete_record(self, record_id: int) -> bool:
         statement = delete(self.table).where(self.table.c.id == record_id).returning(self.table.c.id)
         async with self.engine.begin() as connection:
