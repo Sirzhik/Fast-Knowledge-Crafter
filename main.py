@@ -29,7 +29,7 @@ def main():
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'serve':
         main()
-        uvicorn.run(app, host=HOST, port=PORT)
+        uvicorn.run(app, host=HOST, port=PORT, timeout_graceful_shutdown=0)
     elif len(sys.argv) > 1 and sys.argv[1] == 'cli':
         if len(sys.argv) < 3:
             raise SystemExit('Usage: uv run --all-packages main.py cli <module> [arguments]')
