@@ -1,10 +1,11 @@
 from typing import Coroutine, Any, Callable
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from http_facing.schemas import PromptInput, RAGSearchInput
 from schemas import UserPromptStructure, PromptsListStructure
 from parse_config import DATABASE, EMBEDDINGS, RERANKER
 from rag import Embedding, RAGDBController, Reranker
+from rag.schemas import Record
 
 tools_router = APIRouter(prefix="/tools", tags=["rest"])
 prompt_router = APIRouter(prefix="/prompt", tags=["rest"])
@@ -31,6 +32,19 @@ async def rag_search(data: RAGSearchInput):
             final_count=data.final_count,
         )
     return [match.model_dump() for match in matches]
+
+
+@tools_router.get("/rag-record/{record_id}", response_model=Record)
+async def get_record(record_id: int) -> Record:
+    if DATABASE is None:
+        raise RuntimeError('Database configuration is not available')
+
+    async with RAGDBController(DATABASE) as db:
+        record = await db.get_record(record_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f'Record {record_id} not found')
+    return record
+
 
 def create_endpoint(prompt_template: UserPromptStructure) -> Callable[..., Coroutine[Any, Any, dict[str, str]]]:
     async def endpoint(data: PromptInput) -> dict[str, str]:

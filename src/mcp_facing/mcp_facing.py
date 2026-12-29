@@ -1,8 +1,10 @@
 import fastmcp
+from fastmcp.exceptions import ToolError
 from fastmcp.prompts import Prompt
 from schemas import UserPromptStructure, PromptsListStructure
 from parse_config import DATABASE, EMBEDDINGS, RERANKER
 from rag import Embedding, RAGDBController, Reranker
+from rag.schemas import Record
 
 
 mcp = fastmcp.FastMCP()
@@ -30,6 +32,19 @@ async def rag_search(query: str, embedding_count: int = 20, final_count: int = 5
             final_count=final_count,
         )
     return [match.model_dump() for match in matches]
+
+
+@mcp.tool
+async def get_record(record_id: int) -> Record:
+    if DATABASE is None:
+        raise RuntimeError('Database configuration is not available')
+
+    async with RAGDBController(DATABASE) as db:
+        record = await db.get_record(record_id)
+    if record is None:
+        raise ToolError(f'Record {record_id} not found')
+    return record
+
 
 def create_prompt(prompt_template: UserPromptStructure) -> Prompt:
     async def prompt_fn(query: str) -> str:
