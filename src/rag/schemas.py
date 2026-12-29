@@ -11,3 +11,13 @@ class Record(RecordCreate):
 
 class RecordMatch(Record):
     distance: float
+
+
+class RecordResponse(pydantic.BaseModel):
+    id: int
+    text: str
+    metadata: dict
+
+
+class RecordMatchResponse(RecordResponse):
+    distance: float

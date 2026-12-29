@@ -5,7 +5,7 @@ from http_facing.schemas import PromptInput, RAGSearchInput
 from schemas import UserPromptStructure, PromptsListStructure
 from parse_config import DATABASE, EMBEDDINGS, RERANKER
 from rag import Embedding, RAGDBController, Reranker
-from rag.schemas import Record
+from rag.schemas import RecordMatchResponse, RecordResponse
 
 tools_router = APIRouter(prefix="/tools", tags=["rest"])
 prompt_router = APIRouter(prefix="/prompt", tags=["rest"])
@@ -17,7 +17,7 @@ async def read_root():
 
 
 @tools_router.post("/rag-search")
-async def rag_search(data: RAGSearchInput):
+async def rag_search(data: RAGSearchInput) -> list[RecordMatchResponse]:
     if DATABASE is None:
         raise RuntimeError('Database configuration is not available')
 
@@ -31,11 +31,11 @@ async def rag_search(data: RAGSearchInput):
             embedding_count=data.embedding_count,
             final_count=data.final_count,
         )
-    return [match.model_dump() for match in matches]
+    return [RecordMatchResponse.model_validate(match, from_attributes=True) for match in matches]
 
 
-@tools_router.get("/rag-record/{record_id}", response_model=Record)
-async def get_record(record_id: int) -> Record:
+@tools_router.get("/rag-record/{record_id}")
+async def get_record(record_id: int) -> RecordResponse:
     if DATABASE is None:
         raise RuntimeError('Database configuration is not available')
 
@@ -43,7 +43,7 @@ async def get_record(record_id: int) -> Record:
         record = await db.get_record(record_id)
     if record is None:
         raise HTTPException(status_code=404, detail=f'Record {record_id} not found')
-    return record
+    return RecordResponse.model_validate(record, from_attributes=True)
 
 
 def create_endpoint(prompt_template: UserPromptStructure) -> Callable[..., Coroutine[Any, Any, dict[str, str]]]:
